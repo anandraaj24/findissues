@@ -81,7 +81,7 @@ export default function ActiveRepo({ repoDetails }) {
                     ))
                 } */}
         {repoDetails?.map((repo, index) => {
-          if (getDayDiff(repo.updated_at) <= 3) {
+          if (repo && getDayDiff(repo.updated_at) <= 3) {
             return (
               <RepoCard
                 key={index}
@@ -114,7 +114,7 @@ export async function getStaticProps() {
 
   return {
     props: {
-      repoDetails: await Promise.all(repo_result),
+      repoDetails: (await Promise.all(repo_result)).filter(Boolean),
     },
     revalidate: 600,
   };

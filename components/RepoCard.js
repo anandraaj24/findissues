@@ -18,14 +18,37 @@ export default function RepoCard({repo,activeIndex,index,setActiveIndex}){
             return ;
         }else{
             setActiveIndex(index);
-            const response = await fetch(issue_url,{
-                headers: {
-                  Authorization: "token " + process.env.NEXT_PUBLIC_FETCH_REPO,
-                  Accept: "application/vnd.github.v3+json",
-                },
-                next: {revalidate: 600}
-              });
-            const result = await response.json();
+            let result;
+            try {
+                const response = await fetch(issue_url,{
+                    headers: {
+                      Authorization: "token " + process.env.NEXT_PUBLIC_FETCH_REPO,
+                      Accept: "application/vnd.github.v3+json",
+                    },
+                    next: {revalidate: 600}
+                  });
+
+                if (!response.ok) {
+                    console.error(`Error fetching ${issue_url}: ${response.status} ${response.statusText}`);
+                    setIssueData([]);
+                    setActiveIndex(-1);
+                    return;
+                }
+
+                result = await response.json();
+            } catch (error) {
+                console.error("Network or parsing error:", error);
+                setIssueData([]);
+                setActiveIndex(-1);
+                return;
+            }
+
+            if (!Array.isArray(result)) {
+                console.error("Network or parsing error: issues response is not an array");
+                setIssueData([]);
+                setActiveIndex(-1);
+                return;
+            }
             // const filtered_issue = result.filter(issue => {
             //     return issue.assignee == null && issue.state == "open" && issue.html_url.split("/")[5].includes("issues")
             // })
